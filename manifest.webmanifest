@@ -1,0 +1,9 @@
+{
+  "name": "바로채점 AI",
+  "short_name": "바로채점 AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7f2",
+  "theme_color": "#0f766e",
+  "description": "필기 답안과 정답지 파일을 AI로 읽어 자동 채점하는 태블릿용 학습 도구입니다."
+}

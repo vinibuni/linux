@@ -1,0 +1,18 @@
+{
+  "name": "study-grader-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tablet-friendly AI grading prototype for handwritten answers on worksheets.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "education",
+    "grading",
+    "handwriting",
+    "gemini",
+    "tablet"
+  ],
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f766e">
+    <title>바로채점 AI</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <h1>바로채점 AI</h1>
+            <p>필기 인식 · 정답지 판독 · 자동 채점</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="installBtn" class="ghost-btn" type="button" hidden>설치</button>
+          <button id="saveBtn" class="ghost-btn" type="button">저장</button>
+          <button id="loadBtn" class="ghost-btn" type="button">불러오기</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewer-panel" aria-label="문제지 영역">
+          <div class="panel-header">
+            <div>
+              <h2>문제지 풀이</h2>
+              <p id="fileName">문제지 파일 없음</p>
+            </div>
+            <div class="viewer-actions">
+              <label class="file-btn">
+                <input id="fileInput" type="file" accept="application/pdf,image/*">
+                문제지
+              </label>
+              <button id="openFileBtn" class="ghost-btn" type="button" disabled>새 탭</button>
+            </div>
+          </div>
+
+          <div class="tool-strip" aria-label="문제지 필기 도구">
+            <div class="segmented">
+              <button id="panModeBtn" class="mode-btn active" type="button">보기</button>
+              <button id="drawModeBtn" class="mode-btn" type="button">필기</button>
+              <button id="eraseModeBtn" class="mode-btn" type="button">지우개</button>
+            </div>
+            <div class="color-row" aria-label="펜 색상">
+              <button class="swatch active" type="button" data-color="#111827" style="--swatch:#111827" aria-label="검정"></button>
+              <button class="swatch" type="button" data-color="#dc2626" style="--swatch:#dc2626" aria-label="빨강"></button>
+              <button class="swatch" type="button" data-color="#2563eb" style="--swatch:#2563eb" aria-label="파랑"></button>
+              <button class="swatch" type="button" data-color="#d97706" style="--swatch:#d97706" aria-label="주황"></button>
+            </div>
+            <label class="width-control">
+              굵기
+              <input id="penWidth" type="range" min="0.5" max="28" step="0.5" value="5">
+              <span id="penWidthValue" class="width-value">5.0</span>
+            </label>
+            <button id="undoBtn" class="icon-btn" type="button" aria-label="되돌리기">↶</button>
+            <button id="clearInkBtn" class="ghost-btn" type="button">풀이 지우기</button>
+          </div>
+
+          <div id="paperFrame" class="paper-frame">
+            <div id="emptyState" class="empty-state">
+              <strong>문제지를 올려주세요</strong>
+              <span>문제지 위에 S펜이나 손가락으로 바로 풀면 AI가 필기 답안을 읽어 채점합니다.</span>
+            </div>
+            <iframe id="pdfFrame" class="paper-media" title="PDF 미리보기" hidden></iframe>
+            <img id="imagePreview" class="paper-media image-media" alt="문제지 미리보기" hidden>
+            <canvas id="inkCanvas" class="ink-canvas" aria-label="문제지 필기"></canvas>
+          </div>
+        </section>
+
+        <aside class="work-panel" aria-label="AI 채점 영역">
+          <section class="setup-panel">
+            <div class="panel-header compact">
+              <div>
+                <h2>AI 채점 설정</h2>
+                <p id="aiStatus">AI 서버 확인 중</p>
+              </div>
+              <button id="gradeBtn" class="primary-btn" type="button">AI 채점</button>
+            </div>
+
+            <div class="upload-card">
+              <div>
+                <strong>정답지</strong>
+                <span id="answerFileName">정답지 PDF/이미지를 올려주세요</span>
+              </div>
+              <label class="file-btn">
+                <input id="answerFileInput" type="file" accept="application/pdf,image/*">
+                정답지
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label>
+                문제 수
+                <input id="questionCount" type="number" min="1" max="80" value="20" inputmode="numeric">
+              </label>
+              <button id="clearAnswersBtn" class="ghost-btn" type="button">필기 지우기</button>
+            </div>
+          </section>
+
+          <section class="answer-panel">
+            <div class="panel-header compact">
+              <div>
+                <h2>중간 답안표</h2>
+                <p id="answerCount">AI가 PDF 필기에서 추출</p>
+              </div>
+            </div>
+            <div id="extractedSheet" class="extracted-sheet" aria-live="polite">
+              <p class="muted">AI 채점 후 PDF 위 필기에서 읽은 답이 여기에 표시됩니다.</p>
+            </div>
+          </section>
+
+          <section class="result-panel" aria-label="채점 결과">
+            <div class="score-board">
+              <div>
+                <span>점수</span>
+                <strong id="scoreText">-</strong>
+              </div>
+              <div>
+                <span>맞음</span>
+                <strong id="correctText">0</strong>
+              </div>
+              <div>
+                <span>틀림</span>
+                <strong id="wrongText">0</strong>
+              </div>
+              <div>
+                <span>확인</span>
+                <strong id="reviewText">0</strong>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button id="exportCsvBtn" class="ghost-btn" type="button">CSV 내보내기</button>
+              <button id="copyNotesBtn" class="ghost-btn" type="button">오답 복사</button>
+            </div>
+
+            <div id="wrongNotes" class="wrong-notes">
+              <p class="muted">AI 채점이 끝나면 오답노트가 여기에 정리됩니다.</p>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
